@@ -1,65 +1,116 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
+
+type Employee = {
+  id: number;
+  name: string;
+  department: string;
+  email: string;
+};
 
 export default function Home() {
+  const [employees, setEmployees] = useState<Employee[]>([
+    {
+      id: 1,
+      name: "John Doe",
+      department: "Engineering",
+      email: "john.doe@company.com",
+    },
+    {
+      id: 2,
+      name: "Jane Smith",
+      department: "Marketing",
+      email: "jane.smith@company.com",
+    },
+  ]);
+
+  const [name, setName] = useState("");
+  const [department, setDepartment] = useState("");
+  const [email, setEmail] = useState("");
+
+  const handleAdd = () => {
+    if (name === "" || department === "" || email === "") return;
+
+    const newEmployee: Employee = {
+      id: Date.now(),
+      name,
+      department,
+      email,
+    };
+
+    setEmployees([...employees, newEmployee]);
+
+    setName("");
+    setDepartment("");
+    setEmail("");
+  };
+
+  const handleDelete = (id: number) => {
+    setEmployees(employees.filter((employee) => employee.id !== id));
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <>
+      <main className="mx-auto max-w-4xl p-6">
+        <h1 className="mb-6 text-2xl font-bold">社員管理サイト</h1>
+
+        <div className="mb-6 grid gap-3">
+          <input
+            className="rounded border border p-2"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="氏名"
+          />
+          <input
+            className="rounded border border p-2"
+            value={department}
+            onChange={(e) => setDepartment(e.target.value)}
+            placeholder="部署"
+          />
+          <input
+            className="rounded border border p-2"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="メールアドレス"
+          />
+          <button
+            className="rounded bg-blue-500 px-4 py-2 text-white"
+            onClick={handleAdd}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            追加
+          </button>
         </div>
+
+        <table className="w-full border-collapse border">
+          <thead>
+            <tr>
+              <th className="border p-2 text-left">ID</th>
+              <th className="border p-2 text-left">氏名</th>
+              <th className="border p-2 text-left">部署</th>
+              <th className="border p-2 text-left">メールアドレス</th>
+              <th className="border p-2 text-left">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {employees.map((employee) => (
+              <tr key={employee.id}>
+                <td className="border p-2">{employee.id}</td>
+                <td className="border p-2">{employee.name}</td>
+                <td className="border p-2">{employee.department}</td>
+                <td className="border p-2">{employee.email}</td>
+                <td className="border p-2">
+                  <button
+                    className="rounded bg-red-500 px-3 py-1 text-white"
+                    onClick={() => handleDelete(employee.id)}
+                  >
+                    削除
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </main>
-    </div>
+    </>
   );
 }
