@@ -48,6 +48,42 @@ export default function Home() {
   const handleDelete = (id: number) => {
     setEmployees(employees.filter((employee) => employee.id !== id));
   };
+  const [editId, setEditId] = useState<number | null>(null);
+
+  const handleEdit = (id: number) => {
+    const targetEmployee = employees.find((employee) => employee.id === id);
+    if (!targetEmployee) return;
+
+    setEditId(id);
+    setName(targetEmployee.name);
+    setDepartment(targetEmployee.department);
+    setEmail(targetEmployee.email);
+  };
+
+  const handleUpdate = () => {
+    if (editId === null) return;
+    if (name === "" || department === "" || email === "") return;
+
+    setEmployees(
+      employees.map((employee) =>
+        employee.id === editId
+          ? { ...employee, name, department, email }
+          : employee,
+      ),
+    );
+
+    setEditId(null);
+    setName("");
+    setDepartment("");
+    setEmail("");
+  };
+
+  const handleCancelEdit = () => {
+    setEditId(null);
+    setName("");
+    setDepartment("");
+    setEmail("");
+  };
 
   return (
     <>
@@ -74,11 +110,19 @@ export default function Home() {
             placeholder="メールアドレス"
           />
           <button
-            className="rounded bg-blue-500 px-4 py-2 text-white"
-            onClick={handleAdd}
+            className="rounded bg-black px-4 py-2 text-white"
+            onClick={editId === null ? handleAdd : handleUpdate}
           >
-            追加
+            {editId === null ? "追加" : "保存"}
           </button>
+          {editId !== null && (
+            <button
+              className="rounded bg-gray-500 px-4 py-2 text-white"
+              onClick={handleCancelEdit}
+            >
+              キャンセル
+            </button>
+          )}
         </div>
 
         <table className="w-full border-collapse border">
@@ -104,6 +148,12 @@ export default function Home() {
                     onClick={() => handleDelete(employee.id)}
                   >
                     削除
+                  </button>
+                  <button
+                    className="rounded bg-blue-500 px-3 py-1 text-white"
+                    onClick={() => handleEdit(employee.id)}
+                  >
+                    編集
                   </button>
                 </td>
               </tr>
