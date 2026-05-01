@@ -1,12 +1,10 @@
 "use client";
 import { useState } from "react";
 
-type Employee = {
-  id: number;
-  name: string;
-  department: string;
-  email: string;
-};
+import { Employee } from "./types/employee";
+import { EmployeeForm } from "./components/EmployeeForm";
+import { EmployeeTable } from "./components/EmployeeTable";
+import { EmployeeSearch } from "./components/EmployeeSearch";
 
 export default function Home() {
   const [employees, setEmployees] = useState<Employee[]>([
@@ -29,20 +27,37 @@ export default function Home() {
   const [email, setEmail] = useState("");
 
   const handleAdd = () => {
-    if (name === "" || department === "" || email === "") return;
+    const trimmedName = name.trim();
+    const trimmedDepartment = department.trim();
+    const trimmedEmail = email.trim();
 
+    if (trimmedName === "" || trimmedDepartment === "" || trimmedEmail === "") {
+      setError("すべての項目を入力してください");
+      return;
+    }
+    if (!trimmedEmail.includes("@")) {
+      setError("メールアドレスの形式が正しくありません");
+      return;
+    }
     const newEmployee: Employee = {
       id: Date.now(),
-      name,
-      department,
-      email,
+      name: trimmedName,
+      department: trimmedDepartment,
+      email: trimmedEmail,
     };
-
+    const isDuplicateEmail = employees.some(
+      (employee) => employee.email === trimmedEmail,
+    );
+    if (isDuplicateEmail) {
+      setError("同じメールアドレスは登録できません");
+      return;
+    }
     setEmployees([...employees, newEmployee]);
 
     setName("");
     setDepartment("");
     setEmail("");
+    setError("");
   };
 
   const handleDelete = (id: number) => {
@@ -62,12 +77,36 @@ export default function Home() {
 
   const handleUpdate = () => {
     if (editId === null) return;
-    if (name === "" || department === "" || email === "") return;
+
+    const trimmedName = name.trim();
+    const trimmedDepartment = department.trim();
+    const trimmedEmail = email.trim();
+
+    if (trimmedName === "" || trimmedDepartment === "" || trimmedEmail === "") {
+      setError("すべての項目を入力してください");
+      return;
+    }
+    if (!trimmedEmail.includes("@")) {
+      setError("メールアドレスの形式が正しくありません");
+      return;
+    }
+    const isDuplicateEmail = employees.some(
+      (employee) => employee.email === trimmedEmail && employee.id !== editId,
+    );
+    if (isDuplicateEmail) {
+      setError("同じメールアドレスは登録できません");
+      return;
+    }
 
     setEmployees(
       employees.map((employee) =>
         employee.id === editId
-          ? { ...employee, name, department, email }
+          ? {
+              ...employee,
+              name: trimmedName,
+              department: trimmedDepartment,
+              email: trimmedEmail,
+            }
           : employee,
       ),
     );
@@ -83,83 +122,48 @@ export default function Home() {
     setName("");
     setDepartment("");
     setEmail("");
+    setError("");
   };
+
+  const [searchText, setSearchText] = useState("");
+
+  const filteredEmployees = employees.filter((employee) => {
+    return (
+      employee.name.includes(searchText) ||
+      employee.department.includes(searchText) ||
+      employee.email.includes(searchText)
+    );
+  });
+
+  const [error, setError] = useState("");
 
   return (
     <>
       <main className="mx-auto max-w-4xl p-6">
         <h1 className="mb-6 text-2xl font-bold">社員管理サイト</h1>
+        <EmployeeForm
+          name={name}
+          setName={setName}
+          department={department}
+          setDepartment={setDepartment}
+          email={email}
+          setEmail={setEmail}
+          editId={editId}
+          error={error}
+          handleAdd={handleAdd}
+          handleUpdate={handleUpdate}
+          handleCancelEdit={handleCancelEdit}
+        />
 
-        <div className="mb-6 grid gap-3">
-          <input
-            className="rounded border border p-2"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="氏名"
-          />
-          <input
-            className="rounded border border p-2"
-            value={department}
-            onChange={(e) => setDepartment(e.target.value)}
-            placeholder="部署"
-          />
-          <input
-            className="rounded border border p-2"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="メールアドレス"
-          />
-          <button
-            className="rounded bg-black px-4 py-2 text-white"
-            onClick={editId === null ? handleAdd : handleUpdate}
-          >
-            {editId === null ? "追加" : "保存"}
-          </button>
-          {editId !== null && (
-            <button
-              className="rounded bg-gray-500 px-4 py-2 text-white"
-              onClick={handleCancelEdit}
-            >
-              キャンセル
-            </button>
-          )}
-        </div>
+        <EmployeeSearch searchText={searchText} setSearchText={setSearchText} />
 
-        <table className="w-full border-collapse border">
-          <thead>
-            <tr>
-              <th className="border p-2 text-left">ID</th>
-              <th className="border p-2 text-left">氏名</th>
-              <th className="border p-2 text-left">部署</th>
-              <th className="border p-2 text-left">メールアドレス</th>
-              <th className="border p-2 text-left">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {employees.map((employee) => (
-              <tr key={employee.id}>
-                <td className="border p-2">{employee.id}</td>
-                <td className="border p-2">{employee.name}</td>
-                <td className="border p-2">{employee.department}</td>
-                <td className="border p-2">{employee.email}</td>
-                <td className="border p-2">
-                  <button
-                    className="rounded bg-red-500 px-3 py-1 text-white"
-                    onClick={() => handleDelete(employee.id)}
-                  >
-                    削除
-                  </button>
-                  <button
-                    className="rounded bg-blue-500 px-3 py-1 text-white"
-                    onClick={() => handleEdit(employee.id)}
-                  >
-                    編集
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <p className="mb-2 text-sm">表示件数：{filteredEmployees.length}件</p>
+
+        <EmployeeTable
+          employees={filteredEmployees}
+          handleEdit={handleEdit}
+          handleDelete={handleDelete}
+        />
       </main>
     </>
   );
